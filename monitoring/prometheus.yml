@@ -1,0 +1,105 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'customer-support-agent'
+    environment: 'production'
+
+# Rule files for alerting
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+  # FastAPI Backend metrics
+  - job_name: 'fastapi-backend'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 10s
+    metrics_path: /metrics
+    scrape_timeout: 5s
+    honor_labels: false
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        replacement: 'fastapi-backend'
+      - source_labels: [__address__]
+        target_label: __metrics_path__
+        replacement: /metrics
+
+  # System metrics from node_exporter
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # Redis metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # PostgreSQL metrics
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # ChromaDB metrics (if available)
+  - job_name: 'chromadb'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 30s
+    metrics_path: /metrics/chromadb
+    scrape_timeout: 10s
+    relabel_configs:
+      - source_labels: [__metrics_path__]
+        target_label: endpoint
+        replacement: 'chromadb'
+
+  # Custom application metrics
+  - job_name: 'app-metrics'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 15s
+    metrics_path: /metrics/app
+    scrape_timeout: 5s
+    relabel_configs:
+      - source_labels: [__metrics_path__]
+        target_label: endpoint
+        replacement: 'application'
+
+  # Health check endpoints
+  - job_name: 'health-checks'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 30s
+    metrics_path: /health
+    scrape_timeout: 5s
+    relabel_configs:
+      - source_labels: [__metrics_path__]
+        target_label: check_type
+        replacement: 'health'
+
+# Additional scrape configurations for monitoring infrastructure
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['grafana:3000']
+    scrape_interval: 30s
+    metrics_path: /metrics

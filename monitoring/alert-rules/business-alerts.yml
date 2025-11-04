@@ -1,0 +1,123 @@
+groups:
+  - name: business_alerts
+    rules:
+      # High Escalation Rate Alert
+      - alert: HighEscalationRate
+        expr: |
+          (rate(conversations_escalated_total[10m]) / rate(conversations_total[10m])) * 100 > 20
+        for: 15m
+        labels:
+          severity: warning
+          team: customer-success
+        annotations:
+          summary: "High escalation rate detected"
+          description: "Escalation rate is {{ $value }}% for the past 10 minutes. This may indicate AI agent performance issues."
+          runbook_url: "https://docs.example.com/runbooks/high-escalation-rate"
+
+      # Very High Escalation Rate Alert
+      - alert: VeryHighEscalationRate
+        expr: |
+          (rate(conversations_escalated_total[5m]) / rate(conversations_total[5m])) * 100 > 30
+        for: 5m
+        labels:
+          severity: critical
+          team: customer-success
+        annotations:
+          summary: "Very high escalation rate detected"
+          description: "Escalation rate is {{ $value }}% for the past 5 minutes. Immediate attention required."
+
+      # Low Customer Satisfaction Alert
+      - alert: LowCustomerSatisfaction
+        expr: |
+          avg(customer_satisfaction_score) < 3.5
+        for: 30m
+        labels:
+          severity: warning
+          team: customer-success
+        annotations:
+          summary: "Customer satisfaction score is low"
+          description: "Average customer satisfaction score is {{ $value }} (out of 5) for the past 30 minutes."
+
+      # Very Low Customer Satisfaction Alert
+      - alert: VeryLowCustomerSatisfaction
+        expr: |
+          avg(customer_satisfaction_score) < 3.0
+        for: 10m
+        labels:
+          severity: critical
+          team: customer-success
+        annotations:
+          summary: "Customer satisfaction score is very low"
+          description: "Average customer satisfaction score is {{ $value }} (out of 5) for the past 10 minutes."
+
+      # Zero Active Conversations Alert
+      - alert: NoActiveConversations
+        expr: |
+          active_conversations_total == 0
+        for: 5m
+        labels:
+          severity: warning
+          team: customer-success
+        annotations:
+          summary: "No active conversations"
+          description: "No active conversations detected for the past 5 minutes. This may indicate service issues."
+
+      # Low Resolution Rate Alert
+      - alert: LowResolutionRate
+        expr: |
+          (rate(conversations_resolved_total[30m]) / rate(conversations_total[30m])) * 100 < 70
+        for: 30m
+        labels:
+          severity: warning
+          team: customer-success
+        annotations:
+          summary: "Low conversation resolution rate"
+          description: "Resolution rate is {{ $value }}% for the past 30 minutes, which is below target."
+
+      # High RAG Miss Rate
+      - alert: HighRAGMissRate
+        expr: |
+          (1 - (rate(rag_hits_total[10m]) / rate(rag_queries_total[10m]))) * 100 > 50
+        for: 10m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "High RAG query miss rate"
+          description: "RAG miss rate is {{ $value }}% for the past 10 minutes. Knowledge base may need updates."
+
+      # Unusual Conversation Patterns
+      - alert: UnusualConversationVolume
+        expr: |
+          rate(conversations_total[5m]) < 0.5
+        for: 15m
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "Unusually low conversation volume"
+          description: "Conversation volume is {{ $value }} conversations/min, which is below normal range."
+
+      # Failed Authentication Rate
+      - alert: HighAuthenticationFailureRate
+        expr: |
+          (rate(authentication_failures_total[5m]) / rate(authentication_attempts_total[5m])) * 100 > 10
+        for: 5m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "High authentication failure rate"
+          description: "Authentication failure rate is {{ $value }}% for the past 5 minutes."
+
+      # WebSocket Connection Drop Rate
+      - alert: HighWebSocketDropRate
+        expr: |
+          rate(websocket_connections_dropped_total[5m]) > 5
+        for: 2m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "High WebSocket connection drop rate"
+          description: "WebSocket connections dropping at {{ $value }} connections/sec."

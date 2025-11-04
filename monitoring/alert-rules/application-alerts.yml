@@ -1,0 +1,103 @@
+groups:
+  - name: application_alerts
+    rules:
+      # High Error Rate Alert
+      - alert: HighErrorRate
+        expr: |
+          (
+            rate(http_requests_total{service="fastapi-backend",status_code=~"5.."}[5m]) /
+            rate(http_requests_total{service="fastapi-backend"}[5m])
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "High error rate detected on {{ $labels.service }}"
+          description: "Error rate is {{ $value }}% for the past 5 minutes. This could indicate a critical issue."
+          runbook_url: "https://docs.example.com/runbooks/high-error-rate"
+
+      # High Response Time Alert
+      - alert: HighResponseTime
+        expr: |
+          histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{service="fastapi-backend"}[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "High response time detected on {{ $labels.service }}"
+          description: "P95 response time is {{ $value }}s, exceeding the 2s threshold."
+          runbook_url: "https://docs.example.com/runbooks/high-response-time"
+
+      # Critical Response Time Alert
+      - alert: CriticalResponseTime
+        expr: |
+          histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{service="fastapi-backend"}[5m])) > 5
+        for: 2m
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "Critical response time detected on {{ $labels.service }}"
+          description: "P95 response time is {{ $value }}s, exceeding the 5s threshold. Immediate attention required."
+
+      # Service Down Alert
+      - alert: ServiceDown
+        expr: up{service="fastapi-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "{{ $labels.instance }} is down"
+          description: "{{ $labels.instance }} has been down for more than 1 minute."
+
+      # Database Connection Issues
+      - alert: DatabaseConnectionPoolExhausted
+        expr: |
+          postgres_connection_pool_active_connections / 
+          (postgres_connection_pool_active_connections + postgres_connection_pool_idle_connections) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "Database connection pool nearly exhausted"
+          description: "Connection pool usage is {{ $value | humanizePercentage }}. Consider increasing pool size or optimizing queries."
+
+      # Redis Memory Usage Alert
+      - alert: RedisHighMemoryUsage
+        expr: |
+          redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "Redis memory usage is high"
+          description: "Redis memory usage is {{ $value | humanizePercentage }}. Consider clearing cache or increasing memory."
+
+      # AI Agent Processing Time Alert
+      - alert: AIAgentSlowProcessing
+        expr: |
+          histogram_quantile(0.95, rate(ai_agent_processing_time_seconds_bucket[5m])) > 30
+        for: 3m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "AI agent processing is slow"
+          description: "P95 processing time is {{ $value }}s, indicating potential performance issues with AI processing."
+
+      # High Failed Messages Rate
+      - alert: HighFailedMessagesRate
+        expr: |
+          (rate(messages_failed_total[5m]) / rate(messages_total[5m])) * 100 > 5
+        for: 3m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "High rate of failed messages"
+          description: "Failed messages rate is {{ $value }}% for the past 5 minutes."

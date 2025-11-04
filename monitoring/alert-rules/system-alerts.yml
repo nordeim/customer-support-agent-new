@@ -1,0 +1,111 @@
+groups:
+  - name: system_alerts
+    rules:
+      # High CPU Usage Alert
+      - alert: HighCPUUsage
+        expr: |
+          100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 10m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value }}% for the past 10 minutes."
+          runbook_url: "https://docs.example.com/runbooks/high-cpu-usage"
+
+      # Critical CPU Usage Alert
+      - alert: CriticalCPUUsage
+        expr: |
+          100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 95
+        for: 2m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "Critical CPU usage detected"
+          description: "CPU usage is {{ $value }}%. Immediate attention required."
+
+      # High Memory Usage Alert
+      - alert: HighMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value }}% for the past 10 minutes."
+
+      # Critical Memory Usage Alert
+      - alert: CriticalMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 95
+        for: 2m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "Critical memory usage detected"
+          description: "Memory usage is {{ $value }}%. System may become unstable."
+
+      # High Disk Usage Alert
+      - alert: HighDiskUsage
+        expr: |
+          100 - ((node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100) > 80
+        for: 10m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High disk usage detected"
+          description: "Disk usage is {{ $value }}% for the past 10 minutes. Consider freeing up space."
+
+      # Critical Disk Usage Alert
+      - alert: CriticalDiskUsage
+        expr: |
+          100 - ((node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100) > 90
+        for: 2m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "Critical disk usage detected"
+          description: "Disk usage is {{ $value }}%. Immediate action required to prevent system issues."
+
+      # High Load Average Alert
+      - alert: HighLoadAverage
+        expr: |
+          node_load1 > (count(node_cpu_seconds_total{mode="idle"}) * 0.7)
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High load average detected"
+          description: "Load average (1min) is {{ $value }}, which is high compared to CPU count."
+
+      # Disk I/O Issues
+      - alert: HighDiskIO
+        expr: |
+          rate(node_disk_io_time_seconds_total[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High disk I/O usage"
+          description: "Disk I/O utilization is {{ $value | humanizePercentage }}."
+
+      # Network Issues
+      - alert: HighNetworkErrorRate
+        expr: |
+          rate(node_network_receive_errs_total[5m]) + rate(node_network_transmit_errs_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High network error rate"
+          description: "Network error rate is {{ $value }} errors per second."

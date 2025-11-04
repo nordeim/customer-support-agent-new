@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-support-ai-frontend
+  namespace: ${ENVIRONMENT}
+  labels:
+    app: customer-support-ai-frontend
+    version: ${VERSION}
+    environment: ${ENVIRONMENT}
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: customer-support-ai-frontend
+  template:
+    metadata:
+      labels:
+        app: customer-support-ai-frontend
+        version: ${VERSION}
+        environment: ${ENVIRONMENT}
+    spec:
+      imagePullSecrets:
+        - name: registry-secret
+      containers:
+        - name: frontend
+          image: ${IMAGE_NAME}:${VERSION}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: VERSION
+              value: "${VERSION}"
+            - name: ENVIRONMENT
+              value: "${ENVIRONMENT}"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+              scheme: HTTP
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            successThreshold: 1
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1001
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30

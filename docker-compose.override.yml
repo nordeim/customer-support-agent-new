@@ -1,0 +1,52 @@
+version: '3.8'
+
+# Development override configuration
+# This file is automatically loaded by docker-compose
+# Use: docker-compose up -d
+
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: customer_support_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./backend/alembic/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  redis:
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_dev_data:/data
+
+  chromadb:
+    volumes:
+      - chromadb_dev_data:/chroma/chroma
+
+  backend:
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql://postgres:postgres123@postgres:5432/customer_support_dev
+      - REDIS_URL=redis://redis:6379/0
+      - CHROMA_DB_URL=http://chromadb:8000
+      - LOG_LEVEL=DEBUG
+      - DEBUG_SQL=true
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+      - ./backend/data:/app/data
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app --log-level debug
+
+  frontend:
+    environment:
+      - NODE_ENV=development
+      - VITE_API_BASE_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+  chromadb_dev_data:

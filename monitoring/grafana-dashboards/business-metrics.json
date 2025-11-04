@@ -1,0 +1,256 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Business Metrics Dashboard",
+    "tags": ["business", "kpi"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Conversations",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "active_conversations_total",
+            "legendFormat": "Active Conversations"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": null},
+                {"color": "yellow", "value": 10},
+                {"color": "green", "value": 20}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "Escalation Rate",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(conversations_escalated_total[5m]) / rate(conversations_total[5m]) * 100",
+            "legendFormat": "Escalation Rate %"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 15},
+                {"color": "red", "value": 25}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 0}
+      },
+      {
+        "id": 3,
+        "title": "Customer Satisfaction Score",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "avg(customer_satisfaction_score)",
+            "legendFormat": "Avg CSAT"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "min": 0,
+            "max": 5,
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 3},
+                {"color": "green", "value": 4}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0}
+      },
+      {
+        "id": 4,
+        "title": "Conversations Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(conversations_total[5m])",
+            "legendFormat": "New Conversations/min"
+          },
+          {
+            "expr": "rate(conversations_completed_total[5m])",
+            "legendFormat": "Completed Conversations/min"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "id": 5,
+        "title": "Escalations Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(conversations_escalated_total[5m])",
+            "legendFormat": "Escalations/min"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      },
+      {
+        "id": 6,
+        "title": "Response Time by Category",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(conversation_response_time_seconds_bucket{category=\"general\"}[5m]))",
+            "legendFormat": "General (P50)"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(conversation_response_time_seconds_bucket{category=\"technical\"}[5m]))",
+            "legendFormat": "Technical (P50)"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(conversation_response_time_seconds_bucket{category=\"billing\"}[5m]))",
+            "legendFormat": "Billing (P50)"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16}
+      },
+      {
+        "id": 7,
+        "title": "Resolution Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(conversations_resolved_total[5m]) / rate(conversations_total[5m]) * 100",
+            "legendFormat": "Resolution Rate %"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16}
+      },
+      {
+        "id": 8,
+        "title": "Knowledge Base Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(rag_queries_total[5m])",
+            "legendFormat": "RAG Queries/min"
+          },
+          {
+            "expr": "rate(rag_hits_total[5m])",
+            "legendFormat": "Successful Matches/min"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24}
+      },
+      {
+        "id": 9,
+        "title": "User Feedback Distribution",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(user_feedback_score_5[5m])",
+            "legendFormat": "5 Stars"
+          },
+          {
+            "expr": "rate(user_feedback_score_4[5m])",
+            "legendFormat": "4 Stars"
+          },
+          {
+            "expr": "rate(user_feedback_score_3[5m])",
+            "legendFormat": "3 Stars"
+          },
+          {
+            "expr": "rate(user_feedback_score_2[5m])",
+            "legendFormat": "2 Stars"
+          },
+          {
+            "expr": "rate(user_feedback_score_1[5m])",
+            "legendFormat": "1 Star"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24}
+      },
+      {
+        "id": 10,
+        "title": "Peak Hours Analysis",
+        "type": "heatmap",
+        "targets": [
+          {
+            "expr": "hour(conversations_timestamp)",
+            "legendFormat": "Hour"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 32}
+      },
+      {
+        "id": 11,
+        "title": "Average Conversation Length",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "avg(conversation_message_count)",
+            "legendFormat": "Avg Messages per Conversation"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 40}
+      },
+      {
+        "id": 12,
+        "title": "Failed Messages Rate",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(messages_failed_total[5m]) / rate(messages_total[5m]) * 100",
+            "legendFormat": "Failed Messages %"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 2},
+                {"color": "red", "value": 5}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 40}
+      },
+      {
+        "id": 13,
+        "title": "AI Model Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(ai_model_invocations_total[5m])",
+            "legendFormat": "AI Invocations/min"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(ai_model_response_time_seconds_bucket[5m]))",
+            "legendFormat": "Model Response Time (P50)"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 40}
+      }
+    ],
+    "time": {
+      "from": "now-24h",
+      "to": "now"
+    },
+    "refresh": "1m"
+  }
+}
